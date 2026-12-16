@@ -1,51 +1,114 @@
 import Leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-const WBS = [52.457131, 13.54007];
-const map = Leaflet.map('map').setView(WBS, 13);
-
-const markerIcon = Leaflet.icon({
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-});
+const BONN = [50.7374, 7.0982];
+const map = Leaflet.map('map', { scrollWheelZoom: false }).setView(BONN, 14);
 
 Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
+  maxZoom: 20,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
 }).addTo(map);
 
-const myLocations = [
+const shops = [
   {
-    name: "WBS CODING SCHOOL",
-    location: [52.457131, 13.54007],
-    description: "The best coding school in the world",
+    name: 'Ludus Spielwaren',
+    emoji: '🧩',
+    district: 'Zentrum',
+    address: 'Friedrichstraße 8, 53111 Bonn',
+    location: [50.7356, 7.1003],
+    description: 'Hand-picked board games, wooden toys and juggling gear right in the city centre.',
+    website: 'https://www.ludus-spielwaren.de/',
   },
   {
-    name: "Alexanderplatz",
-    location: [52.521918, 13.413215],
-    description: "The most famous square in Berlin",
+    name: 'Struck',
+    emoji: '♟️',
+    district: 'Beuel',
+    address: 'Friedrich-Breuer-Straße 48-50, 53225 Bonn',
+    location: [50.7383, 7.1197],
+    description: 'Family games, puzzles and stationery with friendly, personal advice.',
+    website: 'https://schreiben-lesen-spielen.de/',
   },
   {
-    name: "Brandenburg Gate",
-    location: [52.516275, 13.377704],
-    description: "The most famous gate in Berlin",
-  },
-  {
-    name: "Berlin Wall",
-    location: [52.507541, 13.39032],
-    description: "The most famous wall in Berlin",
+    name: 'Geek Haven',
+    emoji: '🐉',
+    district: 'Beuel',
+    address: 'Rathausstraße 2, 53225 Bonn',
+    location: [50.7391, 7.1222],
+    description: 'Board games, trading cards, miniatures, tabletop and role-playing games.',
+    website: 'https://geek-haven.de/',
   },
 ];
 
-myLocations.forEach((location) => {
-  Leaflet.marker(location.location, { icon: markerIcon })
-    .bindPopup(location.description)
-    .addTo(map);
+const shopList = document.querySelector('#shop-list');
+
+const createIcon = (emoji) => {
+  return Leaflet.divIcon({
+    className: '',
+    html: `<div class="shop-marker"><span>${emoji}</span></div>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 44],
+    popupAnchor: [0, -44],
+  });
+};
+
+const createPopup = (shop) => {
+  return `
+    <div class="flex flex-col gap-1">
+      <h3 class="font-display text-lg font-semibold text-rose-700">${shop.emoji} ${shop.name}</h3>
+      <p class="m-0! text-xs font-medium uppercase tracking-wide text-stone-400">${shop.district}</p>
+      <p class="m-0! text-sm text-stone-700">${shop.description}</p>
+      <p class="m-0! text-sm text-stone-500">📍 ${shop.address}</p>
+      <a href="${shop.website}" target="_blank" class="mt-1 text-sm font-semibold text-orange-600! hover:underline">Visit website →</a>
+    </div>
+  `;
+};
+
+shops.forEach((shop) => {
+  const icon = createIcon(shop.emoji);
+  const popupContent = createPopup(shop);
+
+  const marker = Leaflet.marker(shop.location, { icon: icon });
+  marker.bindPopup(popupContent);
+  marker.addTo(map);
+
+  const street = shop.address.split(',')[0];
+
+  const item = document.createElement('li');
+  item.innerHTML = `
+    <button class="w-full cursor-pointer rounded-xl border-2 border-transparent bg-white p-4 text-left shadow-md transition hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-lg">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">${shop.emoji}</span>
+        <div>
+          <p class="font-display text-lg font-semibold text-stone-800">${shop.name}</p>
+          <p class="text-sm text-stone-500">${shop.district} · ${street}</p>
+        </div>
+      </div>
+    </button>
+  `;
+
+  const showShopOnMap = () => {
+    const zoom = 18;
+
+    const shopPoint = map.project(shop.location, zoom);
+    shopPoint.y = shopPoint.y - 120;
+    const targetCenter = map.unproject(shopPoint, zoom);
+
+    map.flyTo(targetCenter, zoom, { duration: 1 });
+
+    map.once('moveend', () => {
+      marker.openPopup();
+    });
+  };
+
+  const button = item.querySelector('button');
+  button.addEventListener('click', showShopOnMap);
+
+  shopList.append(item);
 });
 
-const bounds = Leaflet.latLngBounds(
-  myLocations.map((location) => location.location),
-);
-map.fitBounds(bounds);
+const shopLocations = shops.map((shop) => {
+  return shop.location;
+});
+
+const bounds = Leaflet.latLngBounds(shopLocations);
+map.fitBounds(bounds, { padding: [60, 60] });

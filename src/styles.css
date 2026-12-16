@@ -1,2 +1,40 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Fredoka", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+.shop-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  background: #fff;
+  border: 3px solid var(--color-rose-700);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+  transition: transform 0.2s ease;
+}
+
+.shop-marker span {
+  transform: rotate(45deg);
+}
+
+.shop-marker:hover,
+.shop-marker.active {
+  transform: rotate(-45deg) scale(1.15);
+  background: var(--color-amber-100);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  font-family: var(--font-body);
+}
+
+.leaflet-popup-content {
+  margin: 14px 18px;
+}
