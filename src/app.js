@@ -54,7 +54,7 @@ const createIcon = (emoji) => {
 const createPopup = (shop) => {
   return `
     <div class="flex flex-col gap-1">
-      <h3 class="font-display text-lg font-semibold text-rose-700">${shop.emoji} ${shop.name}</h3>
+      <h3 class="pr-6 font-display text-base font-semibold text-rose-700 sm:text-lg">${shop.emoji} ${shop.name}</h3>
       <p class="m-0! text-xs font-medium uppercase tracking-wide text-stone-400">${shop.district}</p>
       <p class="m-0! text-sm text-stone-700">${shop.description}</p>
       <p class="m-0! text-sm text-stone-500">📍 ${shop.address}</p>
@@ -88,10 +88,14 @@ shops.forEach((shop) => {
 
   const showShopOnMap = () => {
     const zoom = 18;
+    const mapHeight = map.getSize().y;
 
     const shopPoint = map.project(shop.location, zoom);
-    shopPoint.y = shopPoint.y - 120;
+    shopPoint.y = shopPoint.y - mapHeight / 4;
     const targetCenter = map.unproject(shopPoint, zoom);
+
+    const mapElement = document.querySelector('#map');
+    mapElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
     map.flyTo(targetCenter, zoom, { duration: 1 });
 
